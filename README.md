@@ -114,6 +114,27 @@ Reports are written to `evaluation/reports/report.md` and `report.json`. CI publ
 
 See the [evaluation README](./evaluation/README.md) for data, relevance criteria, dependencies, commands to regenerate results, and detailed failure analysis.
 
+## Selenium End-to-End Test Automation
+
+Four JavaScript tests use Selenium WebDriver and Chrome to exercise the React app against the Express API and a local PostgreSQL test database.
+
+| Test | What it verifies |
+| --- | --- |
+| UI-01 · Sign-in and sign-out | The session survives a page refresh, and revisiting the diary after sign-out redirects to login. |
+| UI-02a · Edit and persist | Changes to a diary entry's title and story survive a page refresh. |
+| UI-07 · Cancel an edit | Cancel restores the original title and story immediately, and both remain after refresh. |
+| UI-08 · Recover from a failed save | After a simulated HTTP 500, both draft fields remain intact. Retrying through the real API saves both changes. |
+
+All four tests pass locally. The GitHub Actions E2E job currently installs dependencies and runs syntax checks.
+
+After following the [E2E setup instructions](./e2e/README.md), run the suite from the repository root:
+
+```sh
+npm --prefix e2e test
+```
+
+See the [test plan](./e2e/TestPlan.md) for coverage and status.
+
 ## 📦 API Endpoints
 ### Authentication
 | Method | Endpoint             | Purpose                                 | Login required                            |
