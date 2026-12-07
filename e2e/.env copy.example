@@ -1,0 +1,5 @@
+USERNAME="Tester1"
+E2E_EMAIL="TestDog@example.com"
+E2E_PASSWORD="TestDog@example.com"
+PET_NAME="TestDog"
+PET_TYPE="Dog"
