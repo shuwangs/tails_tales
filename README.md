@@ -114,6 +114,27 @@ Reports are written to `evaluation/reports/report.md` and `report.json`. CI publ
 
 See the [evaluation README](./evaluation/README.md) for data, relevance criteria, dependencies, commands to regenerate results, and detailed failure analysis.
 
+## Selenium End-to-End Test Automation
+
+Four JavaScript tests use Selenium WebDriver and Chrome to exercise the React app against the Express API and a local PostgreSQL test database.
+
+| Test                               | What it verifies                                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| UI-01 · Sign-in and sign-out       | The session survives a page refresh, and revisiting the diary after sign-out redirects to login.               |
+| UI-02a · Edit and persist          | Changes to a diary entry's title and story survive a page refresh.                                             |
+| UI-07 · Cancel an edit             | Cancel restores the original title and story immediately, and both remain after refresh.                       |
+| UI-08 · Recover from a failed save | After a simulated HTTP 500, both draft fields remain intact. Retrying through the real API saves both changes. |
+
+All four tests pass locally. The GitHub Actions E2E job currently installs dependencies and runs syntax checks.
+
+After following the [E2E setup instructions](./e2e/README.md), run the suite from the repository root:
+
+```sh
+npm --prefix e2e test
+```
+
+See the [test plan](./e2e/TestPlan.md) for coverage and status.
+
 ## 📦 API Endpoints
 ### Authentication
 | Method | Endpoint             | Purpose                                 | Login required                            |
@@ -176,14 +197,46 @@ Blank or non-string questions return `400`. Pets that do not belong to the signe
 - Error handling with handler
 
 
-## 👤 Author
+## Try Tails & Tales locally with Docker
 
-Shu Wang 
-[Github](https://github.com/shuwangs)
-[LinkedIn](https://www.linkedin.com/in/shuuwang/)
+Clone this repository and run the following commands from its root. You'll need Docker with Compose and Node.js to run the app.
 
+```sh
+cp server/.env.example server/.env
+```
 
-## How to start
+Start PostgreSQL and pgvector:
+
+```sh
+docker compose up -d --wait
+```
+
+On first startup, Docker initializes an empty database with the app schema. The database accepts password-free connections on the host's loopback address for local development. Update the database settings in `server/.env` to match:
+
+```dotenv
+PGHOST=127.0.0.1
+PGPORT=5433
+PGUSER=tails_tales
+PGDATABASE=pet_diary_db
+```
+
+If port 5433 is in use, copy `.env.example` to `.env`, choose a free `DB_PORT`, and use the same port as `PGPORT`. Remove any `db_connection` override so the API uses these settings. Set `GEMINI_API_KEY` for title suggestions and diary Q&A, and `TRANSLATE_API_KEY` for translation.
+
+Start the API and client in separate terminals from the repository root:
+
+```sh
+npm --prefix server ci
+npm --prefix server run dev
+```
+
+```sh
+npm --prefix client ci
+npm --prefix client run dev
+```
+
+Open the local URL printed by Vite, register an account, and create your first pet profile. Run `docker compose down` to stop PostgreSQL while keeping your local data.
+
+## How to start without Docker
 
 ### 1. Clone repository
 
@@ -261,3 +314,11 @@ cd client
 npm install
 npm run dev
 ```
+
+--- 
+
+## 👤 Author
+
+Shu Wang 
+[Github](https://github.com/shuwangs)
+[LinkedIn](https://www.linkedin.com/in/shuuwang/)
